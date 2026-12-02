@@ -1,16 +1,15 @@
 #include <iostream>
 #include "Utility.h"
 #include "Row.h"
+#include "Game.h"
+#include "ConsoleScreen.h"
 
 int main()
 {
-    Row row;
-    row.AddAtTail('G');
-    row.AddAtTail('G');
-    row.AddAtTail('G');
-    row.AddAtTail('R');
-    LOG_LN(row.RemoveGroup(0, 3));
-    row.PrintForward();
-    row.PrintBackward();
-    return 0;
+	ConsoleScreen screen;
+	int position = screen.AskPosition(5);
+	LOG_LN("You chose: " << position);
+
+	return 0;
+
 }

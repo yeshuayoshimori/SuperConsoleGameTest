@@ -126,6 +126,9 @@
     <ClCompile Include="main.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="ConsoleScreen.h" />
+    <ClInclude Include="Game.h" />
+    <ClInclude Include="IScreen.h" />
     <ClInclude Include="Row.h" />
     <ClInclude Include="Utility.h" />
   </ItemGroup>
