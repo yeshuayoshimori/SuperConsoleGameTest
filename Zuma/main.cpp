@@ -7,9 +7,10 @@
 int main()
 {
 	ConsoleScreen screen;
-	int position = screen.AskPosition(5);
-	LOG_LN("You chose: " << position);
+	Game game(&screen);
 
-	return 0;
+	game.StartGame();
+	game.PlayTurn();
+	game.DebugPrint();
 
 }

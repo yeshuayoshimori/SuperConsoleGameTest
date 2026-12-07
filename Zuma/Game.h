@@ -41,6 +41,20 @@ public:
 		row.PrintForward();
 	}
 
+	void StartGame() 
+	{
+		screen->ShowTitle();
+		FillRow(8);
+		ballInHand = GetRandomColor();
+	}
+
+	void PlayTurn() {
+		screen->ShowRow(row);
+		screen->ShowBallInHand(ballInHand);
+		int position = screen->AskPosition(row.GetCount());
+		row.Insert(position, ballInHand);
+	}
+
 private:
 	Row row;
 	IScreen* screen;
