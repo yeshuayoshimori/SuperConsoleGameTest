@@ -64,8 +64,8 @@ public:
 	}
 
 	void PlayTurn() {
-		screen->ShowRow(row);
-		screen->ShowBallInHand(ballInHand);							//the ball the player is about to throw
+		screen->ShowBallInHand(ballInHand);	
+		screen->ShowRow(row);						//the ball the player is about to throw //show ^ below
 		int position = screen->AskPosition(row.GetCount());			//ask for the number where the player wants to insert the ball
 		row.Insert(position, ballInHand);							//insert the ball in hand into the row in the postiion the player chose
 		RemoveGroups(position);										//if the new ball made a group of 3 or more we delete it (and the chain reaction)
@@ -74,7 +74,7 @@ public:
 		if(ballsLeft > 0) {											//as lon as there are still balls left
 			row.AddAtHead(GetRandomColor());						//the new ball enters row an pushes the row 
 			ballsLeft--;											//decrease the amount of balls available
-			RemoveGroups(0);										//	
+			//RemoveGroups(0);										//commented out because it made bugs //added to row balls could destroy groups
 		}
 
 	}

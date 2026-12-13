@@ -1,31 +1,65 @@
 #pragma once
 #include "IScreen.h"
 #include "Utility.h"
+#include <cstdlib>	
 
 class ConsoleScreen : public IScreen
 {
 public:
-	int AskPosition(int maxPosition) override
+	int AskPosition(int maxPosition) override          //Now handles the ^ drawing as well
 	{
-		int position;
-		do
+		int position = 0;								//where the arrow starts
+		bool firstDraw = true;
+		while (true)
 		{
-			LOG("Choose the number where you want to insert from 0 to " << maxPosition << ": ");
-			std::cin >> position;		//whatever was written gets saved in position
-
-			if(std::cin.fail())			//is a c++ function, to check if the cin failed (for example, the player typed a letter)
+			if (!firstDraw)								//first time game draws the row //the next times it does it again
 			{
-				std::cin.clear();		//removes the error state
-				std::cin.ignore(1000, '\n');	//discards  whatever was written
-				position = -1;			//set an invalid value so the condition of the while is true again and it runs again
+				ClearScreen();
+				ShowBallInHand(currentBall);
+				ShowRow(*currentRow);
+			}
+			firstDraw = false;
+			//drawing the arrow under the row
+			for (int i = 0; i <= maxPosition; i++)
+			{
+				if (i == position)
+				{
+					LOG("  ^");
+				}
+				else
+				{
+					LOG("   "); 						//no ^
+				}
+			}
+			LOG_LN("");
+
+			LOG("a = left, d = right, w = insert: ");
+			char key;
+			if (!(std::cin >> key))						//the input was closed
+			{
+				break;
 			}
 
-		} while (position < 0 || position > maxPosition);
+			if ((key == 'a' || key == 'A') && position > 0)
+			{
+				position--;
+			}
+			else if ((key == 'd' || key == 'D') && position < maxPosition)
+			{
+				position++;
+			}
+			else if (key == 'w' || key == 'W')
+			{
+				break;
+			}
+		}
 		return position;
 	}
 
 	void ShowRow(const Row& row) override
 	{
+		currentRow = &row;		 		//remember it so we can draw it again
+		
 		LOG_LN("");
 		//print the indexes so the player can decide where to insert
 		for (int i = 0; i <= row.GetCount(); i++) {
@@ -48,13 +82,15 @@ public:
 
 	void ShowBallInHand(char color) override
 	{
+		currentBall = color;							//remember for drawing it again
+
 		LOG_LN("Ball in hand color: " << color);
 	}
 
 	void ShowTitle() override
 	{
 		LOG_LN("=== Zuma ===");
-		LOG_LN("To play type the number of the gap where you want to insert the ball");
+		LOG_LN("Move the arrow with a AND d and insert the ball with w");
 	}
 
 	void ShowWin() override
@@ -66,4 +102,17 @@ public:
 	{
 		LOG_LN("Game Over");
 	}
+
+	private: //Handling showing after enter the indexes and balls
+		const Row* currentRow = nullptr;					//the last row shown
+		char currentBall = '\0';							//the last ball to insert shown
+
+		void ClearScreen()
+		{
+	#ifdef _WIN32
+			system("cls");
+	#else
+			system("clear");
+	#endif
+		}
 };
