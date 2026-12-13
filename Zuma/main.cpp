@@ -8,9 +8,7 @@ int main()
 {
 	ConsoleScreen screen;
 	Game game(&screen);
+	game.Run();
 
-	game.StartGame();
-	game.PlayTurn();
-	game.DebugPrint();
-
+	return 0;
 }

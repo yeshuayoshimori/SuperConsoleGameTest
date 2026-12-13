@@ -10,7 +10,7 @@ public:
 		int position;
 		do
 		{
-			LOG("Choose the number where you want to insert from 0 to " << maxPosition << ":");
+			LOG("Choose the number where you want to insert from 0 to " << maxPosition << ": ");
 			std::cin >> position;		//whatever was written gets saved in position
 
 			if(std::cin.fail())			//is a c++ function, to check if the cin failed (for example, the player typed a letter)
@@ -26,6 +26,7 @@ public:
 
 	void ShowRow(const Row& row) override
 	{
+		LOG_LN("");
 		//print the indexes so the player can decide where to insert
 		for (int i = 0; i <= row.GetCount(); i++) {
 			if (i < 10) {
@@ -47,13 +48,13 @@ public:
 
 	void ShowBallInHand(char color) override
 	{
-		LOG_LN("Color: " << color);
+		LOG_LN("Ball in hand color: " << color);
 	}
 
 	void ShowTitle() override
 	{
 		LOG_LN("=== Zuma ===");
-		LOG_LN("To play press whatever button we do to start the game");
+		LOG_LN("To play type the number of the gap where you want to insert the ball");
 	}
 
 	void ShowWin() override
