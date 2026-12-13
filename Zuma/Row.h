@@ -25,6 +25,73 @@ private:
 
 	int count;
 
+	//the rainbow ball (W) counts as any color
+	bool IsMatch(char ballColor, char targetColor) const
+	{
+		return ballColor == targetColor || ballColor == 'W';
+	}
+
+
+		//how many balls would be together around this node if it counted as 'color'
+	int CountRun(NodeBall* node, char color) const
+	{
+		int total = 1;											//the node itself
+		NodeBall* checkNode = node->prev;
+		while (checkNode != nullptr && IsMatch(checkNode->color, color))
+		{
+			total++;
+			checkNode = checkNode->prev;
+		}
+
+		checkNode = node->next;
+		while (checkNode != nullptr && IsMatch(checkNode->color, color))
+		{
+			total++;
+			checkNode = checkNode->next;
+		}
+		return total;
+	}
+
+	//color a ball counts as //rainbow ball AKA W becomes the color looking at its left and right that makes the bigger group
+	char GetTargetColor(NodeBall* node) const
+	{
+		if (node->color != 'W')
+		{
+			return node->color;
+		}
+
+		NodeBall* leftNode = node->prev;
+		while (leftNode != nullptr && leftNode->color == 'W')
+		{
+			leftNode = leftNode->prev;
+		}
+
+		NodeBall* rightNode = node->next;
+		while (rightNode != nullptr && rightNode->color == 'W')
+		{
+			rightNode = rightNode->next;
+		}
+
+		if (leftNode == nullptr && rightNode == nullptr) 		//in case whole row is rainbows
+		{
+			return 'W';
+		}
+		if (leftNode == nullptr)
+		{
+			return rightNode->color;
+		}
+		if (rightNode == nullptr)
+		{
+			return leftNode->color;
+		}
+
+		if (CountRun(node, rightNode->color) > CountRun(node, leftNode->color))
+		{
+			return rightNode->color;
+		}
+		return leftNode->color;
+	}
+
 public:
 	Row() 
 	{
@@ -232,11 +299,11 @@ public:
 			trackingNode = trackingNode->next;
 		}
 
-		char targetColor = trackingNode->color;								//saves the color
+		char targetColor = GetTargetColor(trackingNode);					//saves the color
 		int countLeft = 0;													//is going to save the count of the bal to the left
 
 		NodeBall* leftNode = trackingNode->prev;							//leftNode is going to move to the left of the ball we just inserted
-		while (leftNode != nullptr && leftNode->color == targetColor)		//we keep going as leftnode is NOT null and the color of the ball is the same as the target color
+		while (leftNode != nullptr && IsMatch(leftNode->color, targetColor))//we keep going as leftnode is NOT null and the color of the ball is the same as the target color
 		{
 			countLeft++;													//the count increases when we find a ball of the same color
 			leftNode = leftNode->prev;										//we move to the next ball
@@ -256,11 +323,11 @@ public:
 			trackingNode = trackingNode->next;
 		}
 
-		char targetColor = trackingNode->color;								
+		char targetColor = GetTargetColor(trackingNode);								
 		int countRight = 0;													
 
 		NodeBall* rightNode = trackingNode->next;							
-		while (rightNode != nullptr && rightNode->color == targetColor)		
+		while (rightNode != nullptr && IsMatch(rightNode->color, targetColor))		
 		{
 			countRight++;													
 			rightNode = rightNode->next;										

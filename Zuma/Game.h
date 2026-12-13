@@ -28,6 +28,16 @@ public:
 
 	}
 
+	//the ball the player is going to throw //can be a rainbow
+	char GetNextBall()
+	{
+		if (rand() % RainbowChance == 0)
+		{
+			return RainbowBall;
+		}
+		return GetRandomColor();
+	}
+
 	//fill row with a random amount of balls, called once at the start of the game
 	void FillRow(int amount) 
 	{
@@ -49,7 +59,7 @@ public:
 	{
 		screen->ShowTitle();
 		FillRow(4);								
-		ballInHand = GetRandomColor();
+		ballInHand = GetNextBall();                                 //only the ball we input can be a rainbow
 		ballsLeft = TotalBalls;										//max number of balls
 	}
 
@@ -59,7 +69,7 @@ public:
 		int position = screen->AskPosition(row.GetCount());			//ask for the number where the player wants to insert the ball
 		row.Insert(position, ballInHand);							//insert the ball in hand into the row in the postiion the player chose
 		RemoveGroups(position);										//if the new ball made a group of 3 or more we delete it (and the chain reaction)
-		ballInHand = GetRandomColor();								//a new ball for the player
+		ballInHand = GetNextBall();									//a new ball for the player //GetNextBall for W like in StartGame()
 
 		if(ballsLeft > 0) {											//as lon as there are still balls left
 			row.AddAtHead(GetRandomColor());						//the new ball enters row an pushes the row 
@@ -104,6 +114,8 @@ private:
 	static const int MinGroupSize = 3;		//how many balls of the same color are needed to delete a group
 	static const int MaxRowSize = 20;		//how many balls can be in row 
 	static const int TotalBalls = 4;		//total of balls that are going to enter the row durign the game
+	static const char RainbowBall = 'W';	//the special ball, it becomes the color the player needs
+	static const int RainbowChance = 2;		//1 in 8 balls is a rainbow
 
 	//check for new groups that can form after deleting a group
 	void RemoveGroups(int position) {
