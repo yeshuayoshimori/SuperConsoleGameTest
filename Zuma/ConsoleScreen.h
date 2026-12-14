@@ -14,7 +14,6 @@ public:
 		{
 			if (!firstDraw)								//first time game draws the row //the next times it does it again
 			{
-				ClearScreen();
 				ShowBallInHand(currentBall);
 				ShowRow(*currentRow);
 			}
@@ -61,21 +60,12 @@ public:
 		currentRow = &row;		 		//remember it so we can draw it again
 		
 		LOG_LN("");
-		//print the indexes so the player can decide where to insert
-		for (int i = 0; i <= row.GetCount(); i++) {
-			if (i < 10) {
-				LOG("  " << i);
-			}
-			else
-			{
-				LOG(" " << i);
-			}
-		}
-		LOG_LN("");
+		
 
 		//print the color in that index
 		for (int i = 0; i < row.GetCount(); i++) {
-			LOG("  " << row.GetColorAt(i));
+			LOG("  ");
+			DrawBall(row.GetColorAt(i));
 		}
 		LOG_LN("");
 	}
@@ -84,7 +74,12 @@ public:
 	{
 		currentBall = color;							//remember for drawing it again
 
-		LOG_LN("Ball in hand color: " << color);
+		ClearScreen();									//every turn starts with a clean screen
+		ShowTitle();									//the title stays at the top
+
+		LOG("Ball in hand: ");
+		DrawBall(color);
+		LOG_LN("");
 	}
 
 	void ShowTitle() override
@@ -114,5 +109,30 @@ public:
 	#else
 			system("clear");
 	#endif
+		}
+
+		//prints an O with the color of the ball, RESET goes back to the normal color
+		void DrawBall(char color)
+		{
+			if (color == 'R')
+			{
+				LOG(RED << 'O' << RESET);
+			}
+			else if (color == 'G')
+			{
+				LOG(GREEN << 'O' << RESET);
+			}
+			else if (color == 'B')
+			{
+				LOG(BLUE << 'O' << RESET);
+			}
+			else if (color == 'W')
+			{
+				LOG(MAGENTA << 'O' << RESET);
+			}
+			else
+			{
+				LOG('O');
+			}
 		}
 };
