@@ -115,7 +115,7 @@ private:
 	static const int MaxRowSize = 20;		//how many balls can be in row 
 	static const int TotalBalls = 4;		//total of balls that are going to enter the row durign the game
 	static const char RainbowBall = 'W';	//the special ball, it becomes the color the player needs
-	static const int RainbowChance = 2;		//1 in 8 balls is a rainbow
+	static const int RainbowChance = 8;		//1 in 8 balls is a rainbow
 
 	//check for new groups that can form after deleting a group
 	void RemoveGroups(int position) {

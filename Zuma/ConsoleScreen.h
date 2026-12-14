@@ -77,6 +77,7 @@ public:
 		ClearScreen();									//every turn starts with a clean screen
 		ShowTitle();									//the title stays at the top
 
+		LOG_LN("============================================================");
 		LOG("Ball in hand: ");
 		DrawBall(color);
 		LOG_LN("");
@@ -84,8 +85,11 @@ public:
 
 	void ShowTitle() override
 	{
-		LOG_LN("=== Zuma ===");
+		LOG_LN("=========================== Zuma ===========================");
 		LOG_LN("Move the arrow with a AND d and insert the ball with w");
+		LOG_LN("Match there balls of the same color to delete a group");
+		LOG_LN("Green Ball "<< GREEN << 'O' << RESET << " - " << "Blue Ball " << BLUE << 'O' << RESET << " - " << "Red Ball " << RED << 'O' << RESET);
+		LOG_LN("Rainbaw Ball: matches any ball color "<< MAGENTA << 'O' << RESET);LOG_LN("");
 	}
 
 	void ShowWin() override
