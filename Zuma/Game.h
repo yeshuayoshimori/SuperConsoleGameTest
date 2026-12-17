@@ -12,14 +12,14 @@ class Game
 public:
 	Game(IScreen* newScreen) 
 	{
-		screen = newScreen;							//initialized with nothing in it
-		ballInHand = '\0';							//empty for now. TODO: change it whe we have class ball
+		screen = newScreen;							//the scree we use it to draw and o ask the player
+		ballInHand = '\0';							//empty for now, startGame gives the first ball
 		srand(static_cast<unsigned int>(time(0)));	//seed for the random
 	}
 
 	~Game() {};
 
-	//use for: fill the row at the begining of the game, give a random color to ballinhand
+	//gives a random color used to fill the row and the enemy balls
 	char GetRandomColor()	
 	{
 		const char color[3] = { 'R', 'G', 'B' };
@@ -38,7 +38,7 @@ public:
 		return GetRandomColor();
 	}
 
-	//fill row with a random amount of balls, called once at the start of the game
+	//fills row with an amount of random color balls, called once at the start of every game
 	void FillRow(int amount) 
 	{
 		for (int i = 0; i < amount; i++)		
@@ -55,23 +55,28 @@ public:
 		row.PrintForward();
 	}
 
+	//gets everything ready for a new game
 	void StartGame() 
 	{
-		screen->ShowTitle();
-		FillRow(4);								
-		ballInHand = GetNextBall();                                 //only the ball we input can be a rainbow
-		ballsLeft = TotalBalls;										//max number of balls
+		while (row.GetCount() > 0)
+		{
+			row.RemoveFirst();
+		}
+		FillRow(10);								
+		ballInHand = GetNextBall();                                 //only the player's ball can be a rainbow
+		ballsLeft = TotalBalls;										//how many balls are going to enter
 	}
 
+	//one turn
 	void PlayTurn() {
 		screen->ShowBallInHand(ballInHand);	
 		screen->ShowRow(row);						//the ball the player is about to throw //show ^ below
-		int position = screen->AskPosition(row.GetCount());			//ask for the number where the player wants to insert the ball
-		row.Insert(position, ballInHand);							//insert the ball in hand into the row in the postiion the player chose
+		int position = screen->AskPosition(row.GetCount());			//ask where the player wants to insert the ball
+		row.Insert(position, ballInHand);							//insert the ball in hand into the row in the position the player chose
 		RemoveGroups(position);										//if the new ball made a group of 3 or more we delete it (and the chain reaction)
-		ballInHand = GetNextBall();									//a new ball for the player //GetNextBall for W like in StartGame()
+		ballInHand = GetNextBall();									//a new ball for the player it can be a rainbow ball
 
-		if(ballsLeft > 0) {											//as lon as there are still balls left
+		if(ballsLeft > 0) {											//as long as there are still balls left
 			row.AddAtHead(GetRandomColor());						//the new ball enters row an pushes the row 
 			ballsLeft--;											//decrease the amount of balls available
 			//RemoveGroups(0);										//commented out because it made bugs //added to row balls could destroy groups
@@ -79,29 +84,39 @@ public:
 
 	}
 
+	//lose when the row gets too long
 	bool hasLost() 
 	{
 		return row.GetCount() >= MaxRowSize;
 	}
-
+	//win when the row is empty
 	bool hasWon() {
 		return row.GetCount() == 0 && ballsLeft == 0;
 	}
 
-	//this is the main loop of the game, keeps going until the winning or losing conditions are met
-	void Run() {
+	//one full game, keeps going until winning or losing conditions are met
+	void PlayGame() {
 		StartGame();
 		while (!hasLost() && !hasWon()) {
 			PlayTurn();
 		}
 
-		screen->ShowRow(row);				//show how the row ended before losing			
+		screen->ShowRow(row);				//show how the row ended 			
 
 		if (hasWon()) {
 			screen->ShowWin();
 		}
 		else {
 			screen->ShowLose();
+		}
+	}
+
+	//main loop
+	void Run() {
+		bool wantsToPlay = screen->AskMenu("PLAY");
+		while (wantsToPlay) {
+			PlayGame();
+			wantsToPlay = screen->AskMenu("PLAY AGAIN");
 		}
 	}
 
@@ -112,8 +127,8 @@ private:
 	int ballsLeft;
 
 	static const int MinGroupSize = 3;		//how many balls of the same color are needed to delete a group
-	static const int MaxRowSize = 20;		//how many balls can be in row 
-	static const int TotalBalls = 4;		//total of balls that are going to enter the row durign the game
+	static const int MaxRowSize = 20;		//how many balls can have the row before losing
+	static const int TotalBalls = 4;		//total of balls that are going to enter the row during the game
 	static const char RainbowBall = 'W';	//the special ball, it becomes the color the player needs
 	static const int RainbowChance = 8;		//1 in 8 balls is a rainbow
 
@@ -126,7 +141,7 @@ private:
 			if (removed == 0) {									//nothing was deleted so no new groups to check for
 				break;
 			}
-			position = position - left;							//this is were the group deleted started, the ball on the right is now in that position and it might be crrating a new group so we check again
+			position = position - left;							//this is where the group deleted started, the ball on the right is now in that position and it might be creating a new group so we check again
 			
 		}
 	}

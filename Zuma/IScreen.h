@@ -1,5 +1,6 @@
 #pragma once
 #include "Row.h"
+#include <string>
 
 class IScreen
 {
@@ -12,6 +13,6 @@ public:
 	virtual void ShowTitle() = 0;					//is going to show the game name
 	virtual void ShowWin() = 0;						//show the win screen
 	virtual void ShowLose() = 0;					//show the win screen
+	virtual bool AskMenu(std::string playText) = 0;   //show the play and exit buttons
 	
-
 };

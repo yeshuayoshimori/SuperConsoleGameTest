@@ -76,8 +76,11 @@ public:
 
 		ClearScreen();									//every turn starts with a clean screen
 		ShowTitle();									//the title stays at the top
+		ShowInstructions();
 
 		LOG_LN("============================================================");
+		LOG_LN("");
+		LOG_LN("");
 		LOG("Ball in hand: ");
 		DrawBall(color);
 		LOG_LN("");
@@ -86,25 +89,72 @@ public:
 	void ShowTitle() override
 	{
 		LOG_LN("=========================== Zuma ===========================");
-		LOG_LN("Move the arrow with a AND d and insert the ball with w");
-		LOG_LN("Match there balls of the same color to delete a group");
+	}
+
+	void ShowInstructions() 
+	{
+		LOG_LN("Move the arrow with a and d and insert the ball with w");
+		LOG_LN("Match three balls of the same color to delete them. Wipe out the entire row to win");
 		LOG_LN("Green Ball "<< GREEN << 'O' << RESET << " - " << "Blue Ball " << BLUE << 'O' << RESET << " - " << "Red Ball " << RED << 'O' << RESET);
-		LOG_LN("Rainbaw Ball: matches any ball color "<< MAGENTA << 'O' << RESET);LOG_LN("");
+		LOG_LN("Rainbaw Ball: matches any ball color "<< MAGENTA << 'O' << RESET);
+		LOG_LN("");
+
 	}
 
 	void ShowWin() override
 	{
-		LOG_LN("You Won!");
+		endMessage = "You Won!";
 	}
 
 	void ShowLose() override
 	{
-		LOG_LN("Game Over");
+		endMessage  = "Game Over";
+	}
+
+	bool AskMenu(std::string playText) override
+	{
+		int selected = 0;						//0 = play button, 1 = exit button
+		while (true)
+		{
+			ClearScreen();
+			ShowTitle();
+			LOG_LN(endMessage);					//empty at start
+			LOG_LN("");
+			LOG("    ");
+			DrawButton(playText, selected == 0);
+			LOG("    ");
+			DrawButton("Exit", selected == 1);
+			LOG_LN("");
+			LOG_LN("");
+
+			LOG("a = left, d = right, w = choose: ");
+			char key;
+			if (!(std::cin >> key)) 
+			{
+				return false;
+			}
+
+			if (key == 'a' || key == 'A')
+			{
+				selected = 0;
+			}
+			else if (key == 'd' || key == 'D')
+			{
+				selected = 1;
+			}
+			else if (key == 'w' || key == 'W')
+			{
+				return selected == 0;
+			}
+
+		}
 	}
 
 	private: //Handling showing after enter the indexes and balls
 		const Row* currentRow = nullptr;					//the last row shown
 		char currentBall = '\0';							//the last ball to insert shown
+
+		std::string endMessage = "";
 
 		void ClearScreen()
 		{
@@ -137,6 +187,20 @@ public:
 			else
 			{
 				LOG('O');
+			}
+		}
+
+		//Draws the UI button
+		void DrawButton(std::string text, bool selected)
+		{
+			if (selected) 
+			{
+				LOG(GREEN << " > [ " << text << " ] < " << RESET);
+			}
+			else 
+			{
+				LOG("  [ " << text << " ]  ");
+
 			}
 		}
 };
